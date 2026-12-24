@@ -875,3 +875,4 @@ footer .logo{justify-content:center;margin-bottom:12px}
   .reveal-line>span{transform:none}
 }
 .org-card .logo-slot img{position:absolute;inset:0}
+.sponsors{grid-template-columns:1fr}
