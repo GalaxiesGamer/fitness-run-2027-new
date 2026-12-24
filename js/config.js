@@ -7,7 +7,7 @@
 const APPS_SCRIPT_URL = "";
 
 const CONFIG = {
-  submitEndpoint: APPS_SCRIPT_URL.trim(https://script.google.com/macros/s/AKfycbylaqr99IdImdTh5Qn54iKguEl_K6bSVQWcuvotDC34gtLDDWEc8nETGopYV48oSQDZOw/exec),
+  submitEndpoint: APPS_SCRIPT_URL.trim(),
   event: {
     name: "RUN INTO 2027",
     dateText: "3 January 2027",
