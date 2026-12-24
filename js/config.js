@@ -4,7 +4,7 @@
 
 /* >>> PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BETWEEN THE QUOTES <<<
    It ends with /exec. While this is empty, the form does not accept registrations. */
-const APPS_SCRIPT_URL = "";
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbylaqr99IdImdTh5Qn54iKguEl_K6bSVQWcuvotDC34gtLDDWEc8nETGopYV48oSQDZOw/exec";
 
 const CONFIG = {
   submitEndpoint: APPS_SCRIPT_URL.trim(),
