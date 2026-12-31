@@ -279,6 +279,9 @@ function showError(msg){
   box.hidden = !msg;
 }
 function setStep(n){
+  $("#done").hidden = true;
+  $(".reg-steps").hidden = false;
+  pay.classList.remove("leaving");
   form.style.display = n === 1 ? "" : "none";
   pay.classList.toggle("show", n === 2);
   [1,2].forEach(i => i === n ? $("#tab"+i).setAttribute("aria-current","step") : $("#tab"+i).removeAttribute("aria-current"));
@@ -362,6 +365,115 @@ function showPayment(){
   pay.focus({ preventScroll: true });
 }
 
+/* ------------------------- payment screenshot ------------------------- */
+const MAX_SHOT_BYTES = 5 * 1024 * 1024;
+const shot = $("#shot"), drop = $("#drop"), uploadBtn = $("#uploadBtn");
+let shotFile = null;
+let previewUrl = "";
+let uploading = false;
+
+function shotError(msg){ $("#e-shot").textContent = msg; }
+
+function clearShot(){
+  shotFile = null;
+  shot.value = "";
+  if (previewUrl) URL.revokeObjectURL(previewUrl);
+  previewUrl = "";
+  $("#previewImg").removeAttribute("src");
+  $("#preview").hidden = true;
+  uploadBtn.disabled = true;
+  $("#uploadText").textContent = "Upload Screenshot";
+  $("#dropText").textContent = "Choose screenshot";
+  shotError("");
+}
+
+function chooseShot(file){
+  clearShot();
+  if (!file) return;
+  const typeOk = /^image\/(jpeg|png)$/.test(file.type) || (!file.type && /\.(jpe?g|png)$/i.test(file.name));
+  if (!typeOk) return shotError("Please choose a JPG, JPEG or PNG image.");
+  if (file.size > MAX_SHOT_BYTES) return shotError("This image is larger than 5 MB. Please choose a smaller one.");
+  if (!file.size) return shotError("This file is empty. Please choose another image.");
+  shotFile = file;
+  previewUrl = URL.createObjectURL(file);
+  $("#previewImg").src = previewUrl;
+  $("#fileName").textContent = file.name;
+  $("#fileSize").textContent = file.size < 1048576 ? Math.ceil(file.size / 1024) + " KB" : (file.size / 1048576).toFixed(1) + " MB";
+  $("#preview").hidden = false;
+  $("#dropText").textContent = "Change screenshot";
+  uploadBtn.disabled = false;
+}
+
+shot.addEventListener("change", () => chooseShot(shot.files[0]));
+$("#previewImg").addEventListener("error", () => {
+  if (!shotFile) return;
+  clearShot();
+  shotError("This image could not be opened. Please choose another one.");
+});
+$("#removeShot").addEventListener("click", () => { if (!uploading) clearShot(); });
+["dragenter","dragover"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave","drop"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", e => { if (!uploading) chooseShot(e.dataTransfer.files[0]); });
+
+const readBase64 = file => new Promise((resolve, reject) => {
+  const reader = new FileReader();
+  reader.onload = () => resolve(reader.result.slice(reader.result.indexOf(",") + 1));
+  reader.onerror = () => reject(reader.error);
+  reader.readAsDataURL(file);
+});
+
+function setUploading(on){
+  uploading = on;
+  [shot, $("#removeShot"), $("#editBtn"), $("#backBtn")].forEach(el => el.disabled = on);
+  uploadBtn.disabled = on || !shotFile;
+  uploadBtn.setAttribute("aria-busy", String(on));
+}
+
+uploadBtn.addEventListener("click", async () => {
+  if (uploading || !shotFile || !current) return;
+  shotError("");
+  setUploading(true);
+  $("#uploadText").textContent = "Uploading... please wait";
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 90000);
+  try {
+    const body = new URLSearchParams({
+      action: "uploadScreenshot",
+      registrationId: current.registrationId,
+      phone: current.phone,
+      fileData: await readBase64(shotFile)
+    });
+    const res = await fetch(CONFIG.submitEndpoint, { method: "POST", body, signal: ctrl.signal });
+    const out = await res.json();
+    /* Success only if the script confirms this exact action: an older deployment cannot pass this check */
+    if (out.ok !== true || out.event !== "fitness-run" || out.action !== "uploadScreenshot" || out.registrationId !== current.registrationId) {
+      const err = new Error(out.error || "not uploaded");
+      err.userMessage = out.error;
+      throw err;
+    }
+    current.uploaded = true;
+    try { sessionStorage.setItem(STORE_KEY, JSON.stringify(current)); } catch (_) {}
+    clearShot();
+    pay.classList.add("leaving");
+    setTimeout(showSuccess, reduce ? 0 : 300);
+  } catch (err) {
+    shotError((err.userMessage || "Upload failed. Check your internet connection and try again.") + " Help: " + CONFIG.contact.whatsapp);
+    $("#uploadText").textContent = "Retry Upload";
+  } finally {
+    clearTimeout(timer);
+    setUploading(false);
+  }
+});
+
+function showSuccess(){
+  form.style.display = "none";
+  pay.classList.remove("show", "leaving");
+  $(".reg-steps").hidden = true;
+  $("#done").hidden = false;
+  toRegister();
+  $("#done").focus({ preventScroll: true });
+}
+
 $("#copyUpi").addEventListener("click", async () => {
   const ok = await copyText(CONFIG.payment.upiId, "UPI ID copied");
   if (ok) {
@@ -371,7 +483,8 @@ $("#copyUpi").addEventListener("click", async () => {
 });
 
 $("#editBtn").addEventListener("click", () => { setStep(1); toRegister(); });
-$("#backBtn").addEventListener("click", () => {
+function registerAnother(){
+  clearShot();
   form.reset();
   regId = "";
   current = null;
@@ -383,7 +496,9 @@ $("#backBtn").addEventListener("click", () => {
   document.querySelectorAll("[aria-invalid]").forEach(e => e.removeAttribute("aria-invalid"));
   setStep(1);
   toRegister();
-});
+}
+$("#backBtn").addEventListener("click", registerAnother);
+$("#againBtn").addEventListener("click", registerAnother);
 
 /* keep the payment step if the page reloads after returning from a UPI app */
 try {
@@ -396,5 +511,6 @@ try {
     regId = saved.registrationId;
     current = saved;
     showPayment();
+    if (saved.uploaded) showSuccess();
   }
 } catch (_) {}

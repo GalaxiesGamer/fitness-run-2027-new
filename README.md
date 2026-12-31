@@ -61,6 +61,19 @@ deployed with access "Anyone".
 For Vercel, upload to the connected repository; it redeploys by itself.
 Do not put private keys or passwords in this repository. The `/exec` URL is public by design.
 
+## Payment screenshot upload
+
+The payment step uploads a JPG/PNG (up to 5 MB) through the same script. It is saved to the private Drive
+folder **RUN INTO 2027 - Payment Screenshots**, the link goes in the **Payment Screenshot URL** column of
+that person's row, and **Payment Status** becomes `Pending Verification`.
+
+To update an existing deployment: paste the new `Code.gs`, run `setup` once (approve the Drive permission),
+then **Deploy > Manage deployments > Edit > Version: New version > Deploy**. The `/exec` URL stays the same.
+Update the script **before** publishing the website files.
+
+To verify a payment, check the money arrived in your UPI app, then change Payment Status by hand
+(e.g. `Verified`). Set `Rejected` to allow a new upload.
+
 ## 5. Test before going live
 
 - [ ] Open the `/exec` URL: shows `fitness-run ready`.
