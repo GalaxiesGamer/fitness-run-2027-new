@@ -351,13 +351,49 @@
         <ol class="pay-steps">
           <li>Scan the QR code, or copy the UPI ID into any UPI app.</li>
           <li>Enter <span data-fee>₹500</span>, add your Registration ID in the note, and check the receiver's name before you enter your UPI PIN.</li>
-          <li>Save the payment screenshot and UPI transaction ID.</li>
+          <li>Save the payment screenshot and UPI transaction ID, then upload the screenshot below.</li>
         </ol>
+
+        <div class="upload" aria-labelledby="uploadTitle" role="group">
+          <h3 id="uploadTitle">Upload Payment Screenshot</h3>
+          <p class="hint" id="uploadHint">JPG, JPEG or PNG. Maximum 5 MB.</p>
+          <input class="upload-input" type="file" id="shot" accept="image/jpeg,image/png,.jpg,.jpeg,.png" aria-describedby="uploadHint e-shot">
+          <label class="drop" for="shot" id="drop">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+            <strong id="dropText">Choose screenshot</strong>
+            <span>From your gallery or computer</span>
+          </label>
+          <div class="preview" id="preview" hidden>
+            <img id="previewImg" alt="Preview of your payment screenshot">
+            <div><strong id="fileName"></strong><span id="fileSize"></span></div>
+            <button type="button" class="copy-mini" id="removeShot">Remove</button>
+          </div>
+          <div class="err" id="e-shot" role="alert"></div>
+          <button type="button" class="btn btn-primary" id="uploadBtn" disabled><span id="uploadText">Upload Screenshot</span></button>
+        </div>
+
         <p class="notice pay-status"><strong>Payment status: Pending.</strong> Once we receive and verify your payment, our team will confirm your registration.</p>
         <div class="reg-actions">
           <button type="button" class="btn btn-outline" id="editBtn">Edit Details</button>
           <button type="button" class="btn btn-outline" id="backBtn">Register Another Person</button>
         </div>
+      </div>
+
+      <div class="done" id="done" tabindex="-1" aria-labelledby="doneTitle" hidden>
+        <svg class="done-check" viewBox="0 0 80 80" aria-hidden="true">
+          <circle cx="40" cy="40" r="37"/>
+          <path d="M24 41.5 35 52.5 57 30"/>
+        </svg>
+        <h3 id="doneTitle">THANK YOU!</h3>
+        <p class="done-sub">Your Screenshot Has Been Received.</p>
+        <p>We've successfully received your payment screenshot. Our team will review it and contact you once your payment is confirmed.</p>
+        <div class="done-box">
+          <strong>DON'T WORRY!</strong>
+          <p>Our team will send you a confirmation message once your payment has been verified.</p>
+        </div>
+        <p class="done-status">Payment Status: Pending Verification</p>
+        <p class="done-foot">Thank you for registering for Uttarakhand Fitness Run – RUN INTO 2027.</p>
+        <button type="button" class="btn btn-outline" id="againBtn">Register Another Person</button>
       </div>
     </div>
   </div>
